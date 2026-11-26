@@ -7,6 +7,17 @@
 <link rel="stylesheet" href="excel-learning/styles.css">
 </head>
 <body>
+<div class="page-loader" id="pageLoader" role="status" aria-label="Loading Priyank Excel Hardwork">
+  <div class="loader-content"><span class="loader-mark" aria-hidden="true">▦</span><p class="loader-name">Priyank Excel Hardwork</p><span class="loader-track" aria-hidden="true"><span></span></span></div>
+</div>
+<script>
+  // Clear the cover independently of the lesson scripts.
+  setTimeout(function(){
+    var loader=document.getElementById('pageLoader');
+    if(loader){loader.classList.add('is-finished');setTimeout(function(){loader.remove();},250);}
+  },2500);
+</script>
+<noscript><style>.page-loader{display:none}</style></noscript>
 <a class="skip-link" href="#mainContent">Skip to lesson</a>
 
 <header class="mast"><div class="wrap mast-inner"><div class="brand"><span class="mark" aria-hidden="true">▦</span><div><span class="prepared-by">Prepared by Priyank</span><strong>Excel classroom</strong><small>Sales performance analysis</small></div></div><div class="meter"><div id="plabel" class="bar-lab" role="status" aria-live="polite"></div><div class="bar-out"><div id="bar" class="bar-in"></div></div></div></div></header>

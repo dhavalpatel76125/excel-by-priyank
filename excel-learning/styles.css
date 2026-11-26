@@ -245,3 +245,14 @@ nav.tabs{background:#fcfaf6;border-color:var(--line)}
   .lesson-bottom{margin-top:24px}.visual-caption{font-size:13px}.steps{font-size:14px}
 }
 @media print{#tasks.active{display:block}.prepared-by{color:#444}.lesson-card{min-height:0}}
+
+/* Opening cover */
+.page-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--paper);opacity:1;transition:opacity .25s ease;pointer-events:none}
+.page-loader.is-finished{opacity:0}
+.loader-content{text-align:center;padding:24px}
+.loader-mark{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:8px;background:var(--ink);color:#edc4ad;font-size:34px}
+.loader-name{color:var(--ink);font-size:clamp(21px,5vw,30px);font-weight:600;letter-spacing:-.025em;margin:20px 0 22px}
+.loader-track{display:block;width:160px;height:3px;margin:auto;background:#ded8ce;overflow:hidden;border-radius:2px}
+.loader-track>span{display:block;width:100%;height:100%;background:var(--accent);transform-origin:left;animation:loader-fill 2.5s linear both}
+@keyframes loader-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media print{.page-loader{display:none}}
