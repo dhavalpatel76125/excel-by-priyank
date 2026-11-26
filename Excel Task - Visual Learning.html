@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel Task Learner · Sales Performance Analysis</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+       background:#f4f6fb;color:#1f2937;line-height:1.55}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+  header{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:22px 0 18px}
+  header h1{margin:0 0 4px;font-size:20px}
+  header p{margin:0;font-size:13px;opacity:.92}
+  .bar-out{margin-top:14px;background:rgba(255,255,255,.25);height:10px;border-radius:99px;overflow:hidden}
+  .bar-in{height:100%;width:0;background:#facc15;transition:width .3s}
+  .bar-lab{font-size:12px;margin-top:6px;font-weight:600}
+  nav.tabs{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #e5e7eb}
+  .tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+  .tabs button{border:0;background:none;padding:14px;font-size:14px;font-weight:600;color:#6b7280;
+               cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+  .tabs button.active{color:#4f46e5;border-bottom-color:#4f46e5}
+  main{padding:18px 0 70px}
+  section{display:none}
+  section.active{display:block}
+  .note{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;padding:12px 14px;
+        border-radius:10px;font-size:13.5px;margin-bottom:16px}
+  .err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:12px 14px;
+       border-radius:10px;font-size:13px;margin-bottom:12px;display:none}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  .toolbar input[type=search]{flex:1;min-width:180px;padding:9px 12px;border:1px solid #d1d5db;
+        border-radius:8px;font-size:14px;outline:none}
+  .toolbar input[type=search]:focus{border-color:#4f46e5;box-shadow:0 0 0 3px #e0e7ff}
+  .chip{border:1px solid #d1d5db;background:#fff;color:#4b5563;padding:6px 12px;border-radius:99px;
+        font-size:12.5px;font-weight:600;cursor:pointer}
+  .chip.active{background:#4f46e5;border-color:#4f46e5;color:#fff}
+  .task{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:12px;overflow:hidden}
+  .task.open{box-shadow:0 6px 18px rgba(15,23,42,.07);border-color:#c7d2fe}
+  .t-head{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;user-select:none}
+  .t-head:hover{background:#fafbff}
+  .arrow{flex:none;color:#9ca3af;font-size:13px;transition:transform .2s}
+  .task.open .arrow{transform:rotate(90deg)}
+  .num{flex:none;width:26px;height:26px;border-radius:50%;background:#eef2ff;color:#4f46e5;
+       font-size:12.5px;font-weight:800;display:grid;place-items:center}
+  .t-title{flex:1;font-size:14px;font-weight:600}
+  .tag{flex:none;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;
+       letter-spacing:.3px;text-transform:uppercase;background:#f3f4f6;color:#4b5563}
+  .tag.Setup{background:#e0e7ff;color:#3730a3}
+  .tag.Formula{background:#dbeafe;color:#1e40af}
+  .tag.Logic{background:#fef3c7;color:#92400e}
+  .tag.Function{background:#dcfce7;color:#166534}
+  .tag.Format{background:#fce7f3;color:#9d174d}
+  .tag.SortFilter{background:#e0f2fe;color:#075985}
+  .tag.Pivot{background:#ede9fe;color:#5b21b6}
+  .tag.Analysis{background:#ffedd5;color:#9a3412}
+  input.done{flex:none;width:19px;height:19px;accent-color:#16a34a;cursor:pointer}
+  .t-body{display:none;padding:0 16px 16px 50px;font-size:13.8px}
+  .task.open .t-body{display:block}
+  .steps{margin:6px 0 12px;padding-left:20px}
+  .steps li{margin-bottom:7px}
+  code{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:5px;padding:1px 6px;
+       font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.8px;color:#0f172a}
+  .formula{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0f172a;
+           border-radius:9px;padding:10px 12px;margin:10px 0}
+  .flabel{font-size:10.5px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+  .formula code{background:none;border:0;color:#7dd3fc;font-size:14px;padding:0;flex:1;min-width:150px}
+  .copy{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:6px;
+        padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer}
+  .copy:hover{background:#334155}
+  .copy.ok{background:#16a34a;border-color:#16a34a;color:#fff}
+  .answer{background:#f0fdf4;border-left:4px solid #16a34a;padding:10px 13px;border-radius:8px;
+          margin:10px 0;font-size:13.5px}
+  .tip{background:#fffbeb;border-left:4px solid #d97706;padding:10px 13px;border-radius:8px;
+       margin:10px 0;font-size:13.3px}
+  .scroll{overflow-x:auto;border-radius:10px;border:1px solid #e5e7eb;margin-bottom:14px}
+  table{border-collapse:collapse;width:100%;font-size:12.8px;background:#fff}
+  .scroll table{border-radius:0}
+  th{background:#4f46e5;color:#fff;text-align:left;padding:9px 11px;font-weight:600;white-space:nowrap}
+  td{padding:8px 11px;border-top:1px solid #eef2f7;white-space:nowrap}
+  tbody tr:nth-child(even){background:#fafbff}
+  tfoot td{font-weight:700;background:#eef2ff;border-top:2px solid #c7d2fe}
+  .high{color:#15803d;font-weight:700}
+  .normal{color:#6b7280}
+  .hide-calc .calc{display:none}
+  .mini{border:1px solid #d1fae5;border-radius:8px;overflow:hidden;margin:8px 0;font-size:12.6px}
+  .mini th{background:#166534;padding:6px 10px}
+  .mini td{padding:5px 10px}
+  label.switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
+               color:#4b5563;cursor:pointer}
+  h3{font-size:15px;margin:22px 0 8px}
+  footer{text-align:center;font-size:12px;color:#9ca3af;padding:24px 0}
+  @media(max-width:600px){ .t-body{padding-left:16px} .t-title{font-size:13px} .tag{display:none} }
+.t-head{background:#fff;color:#1f2937}
+.task.open .t-head{background:#f8fafc}
+.visual{margin:12px 0 18px;border:1px solid #b9dfcc;border-radius:12px;background:#f8fcfa;overflow:hidden}
+.visual-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#e8f5ed;color:#166534;font-size:12px;font-weight:700}
+.visual-top small{font-weight:400;color:#426650;font-size:11px}
+.visual-content{padding:14px}
+.visual svg{display:block;width:100%;height:auto;min-width:580px;background:white;border:1px solid #dce5df;border-radius:7px}
+.visual-picture{overflow-x:auto}
+.visual-caption{margin:10px 0 0;color:#3c5145;font-size:13px}
+.v-flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
+.v-box{padding:9px 12px;background:#fff;border:1px solid #d5e4da;border-radius:7px;font-size:13px}
+.v-box b{display:block;color:#14532d;font-size:15px}
+.v-box.blue{background:#eff6ff;border-color:#93c5fd}.v-box.amber{background:#fffbeb;border-color:#fcd34d}
+.v-arrow{font-size:22px;color:#508463;font-weight:700}
+.v-result{background:#166534;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;font-weight:700}
+.v-path{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;align-items:center;color:#475569;font-size:12px}
+.v-path span{background:white;border:1px solid #cbd5e1;padding:5px 9px;border-radius:5px}
+.v-path span:last-child{background:#dcfce7;border-color:#86efac;color:#14532d;font-weight:700}
+.v-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.v-pair h4,.v-pivot h4{margin:0 0 8px;color:#14532d;font-size:13px}
+.v-small{overflow-x:auto;border:1px solid #d8e3db;border-radius:7px;background:#fff}
+.v-small table{font-size:12px}.v-small th{background:#e8f0eb;color:#234c35;padding:7px 9px}.v-small td{padding:7px 9px}
+.v-small .match td{background:#dcfce7;color:#14532d}.v-small .muted td{color:#64748b;background:#f1f5f9}
+.v-pivot{display:grid;grid-template-columns:1fr 2fr;gap:14px}
+.v-fields{background:white;border:1px solid #d6e4db;border-radius:8px;padding:12px}
+.v-field{display:block;padding:7px 10px;margin:6px 0;border:1px solid #b4d6bf;background:#eef8f1;border-radius:6px;font-size:12px}
+.v-zones{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.v-zone{min-height:85px;padding:10px;border:1px dashed #9cbaa6;border-radius:8px;background:#fff;color:#52675a;font-size:12px}
+.v-zone b{font-size:12px;display:block;margin-bottom:6px;color:#1f4630}
+.v-chart{background:white;border:1px solid #d6e4db;border-radius:8px;padding:14px}
+.v-bar-row{display:grid;grid-template-columns:100px 1fr 112px;align-items:center;gap:10px;font-size:12px;margin:10px 0}
+.v-bar-track{height:24px;background:#f1f5f3;border-radius:4px;overflow:hidden}.v-bar-fill{height:100%;background:#9ac7ac;border-radius:4px}.v-bar-fill.winner{background:#16804a}
+.v-bar-value{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.v-branch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.v-branch>div{background:white;border:1px solid #d4e3d9;border-radius:8px;padding:12px;font-size:13px}.v-branch b{display:block;margin:4px 0;color:#166534;font-size:16px}
+.v-decision{border:2px solid #93c5fd;background:#eff6ff;border-radius:9px;padding:12px;text-align:center;font-weight:700;color:#1e40af}
+.v-sheet-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:white;border:1px solid #ccdcd1;border-radius:8px;padding:14px;margin-bottom:12px}.v-sheet-tabs span{border-bottom:3px solid #19804b;padding:5px 10px;background:#f0fdf4;font-weight:600;color:#166534}
+.v-key{display:inline-block;border:1px solid #a8b8ae;border-bottom-width:3px;background:white;border-radius:5px;padding:3px 8px;font-family:inherit;font-size:12px;color:#334b3c}
+.v-label{display:inline-flex;padding:3px 8px;border-radius:99px;background:#dcfce7;color:#166534;font-size:11px;font-weight:700}
+.v-try{margin-top:12px;padding:12px;background:#fff;border:1px solid #c6dccc;border-radius:8px}.v-try label{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}.v-try input{width:100%;accent-color:#16804a;margin:12px 0}.v-try output{font-size:14px;font-weight:700;color:#14532d}.v-live{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.v-download{display:flex;align-items:center;gap:8px;border:1px solid #a7cdb4;background:#fff;color:#166534;padding:7px 11px;border-radius:7px;font:600 12px inherit;cursor:pointer}
+.v-intro{background:#f0fdf4;border-color:#bbdfc5;color:#14532d}.v-intro b{color:#14532d}
+.t-head:focus-visible,button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media(max-width:600px){.visual-content{padding:10px}.visual-top{align-items:flex-start;flex-direction:column;gap:2px}.v-pair,.v-pivot{grid-template-columns:1fr}.v-bar-row{grid-template-columns:76px 1fr 95px;gap:6px;font-size:11px}.v-box{padding:8px}.t-head{padding:12px 10px}.v-flow{gap:5px}}
+@media print{nav.tabs,.toolbar,.copy,.v-download{display:none!important}main section{display:block!important}.t-body{display:block!important}.task{break-inside:avoid}.visual{break-inside:avoid}.visual svg{min-width:0}header{background:#fff;color:#111}.bar-out,.bar-lab{display:none}}
+
+body{background:#f5f7f4;color:#172d26;font-family:"Segoe UI",Arial,sans-serif}
+.wrap{max-width:960px;padding-inline:24px}
+.mast{background:white;color:#163d2c;padding:18px 0}
+.mast-inner,.brand,.lesson-bottom,.page-turn,.mode-bar,.lesson-tools{display:flex;align-items:center}
+.mast-inner,.lesson-bottom{justify-content:space-between;gap:12px}.brand{gap:12px}.brand strong{display:block;font-size:20px;line-height:1.25}.brand small{color:#5d6e64}.mark{background:#196044;color:#fff;display:grid;place-items:center;width:43px;height:43px;font-size:31px;border-radius:10px}
+.meter{width:170px}.bar-lab{color:#486155;font-size:12px;margin:0}.bar-out{background:#dce8df;height:5px;margin:6px 0 0}.bar-in{background:#248153}
+.tabs .wrap{gap:20px}.tabs button{padding:11px 0}.tabs button.active{color:#176842;border-color:#176842}
+.lesson-tools{justify-content:flex-end;margin:18px 0 10px}
+#picker{position:relative}summary{cursor:pointer;color:#285f47;font-weight:600;font-size:14px;padding:6px 2px}.pick-body{position:absolute;z-index:12;right:0;width:min(360px,83vw);background:white;border:1px solid #bbcfc1;padding:12px;border-radius:9px;box-shadow:0 8px 25px #193b2722}.pick-body input,.pick-body select{border:1px solid #b8c9be;border-radius:5px;padding:9px;width:100%;font:inherit;margin-bottom:6px}
+#matches{max-height:34vh;overflow:auto}#matches button{display:block;text-align:left;width:100%;border:0;background:white;padding:9px;font:inherit;font-size:14px;color:#204333;cursor:pointer}#matches button:hover,#matches button[aria-current=true]{background:#edf5ef}
+.lesson-card{background:white;border:1px solid #d8e1da;border-radius:14px;padding:clamp(16px,3.3vw,34px)}
+.lesson-card h1{font-size:clamp(24px,3.3vw,35px);line-height:1.16;letter-spacing:-.035em;margin:7px 0 20px;color:#183c2d}.context{font-size:13px;color:#557261;font-weight:600}
+.mode-bar{gap:20px;border-bottom:1px solid #dbe4dd;margin:0 0 18px}.mode-bar button{background:none;border:0;border-bottom:2px solid transparent;color:#54675c;padding:6px 0 10px;font:600 14px "Segoe UI",sans-serif;cursor:pointer}.mode-bar button[aria-pressed=true]{color:#176842;border-color:#176842}
+.visual{margin:0;border:0;background:transparent;border-radius:0}.visual-top{display:none}.visual-content{padding:0}.visual-caption{font-size:14px;max-width:72ch;line-height:1.55;color:#526459}.visual-picture{max-width:720px;margin:0 auto}.visual svg{min-width:460px}.visual .v-flow{margin-bottom:12px}.steps{max-width:72ch;padding-left:28px;font-size:15px}.steps li{padding-left:4px;margin-bottom:12px}.steps li::marker{color:#176842;font-weight:700}.answer{background:#eff7f1;border-color:#328355;margin:0;overflow:auto}.tip{background:#f7f8f3;border-color:#bdc9b9}.lesson-bottom{margin-top:22px;padding-top:15px;border-top:1px solid #dbe4dd;flex-wrap:wrap}.lesson-bottom label{display:flex;align-items:center;gap:7px;font-size:14px;cursor:pointer}.page-turn{gap:8px}.page-turn button{border:1px solid #c6d6cb;background:white;color:#23553c;border-radius:6px;font:600 14px "Segoe UI",sans-serif;padding:8px 14px;cursor:pointer}.page-turn button.primary{background:#196044;color:white;border-color:#196044}.page-turn button:disabled{opacity:.4;cursor:default}.headers-demo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid #b8cdbf;border-radius:8px;overflow:hidden}.headers-demo>div{border-right:1px solid #ccdbd0;min-width:0}.headers-demo>div:last-child{border:0}.headers-demo span,.headers-demo strong{display:block;padding:9px;text-align:center;font-size:14px}.headers-demo span{background:#eef4ef;color:#486253}.headers-demo strong{font-weight:600}.headers-demo .start{box-shadow:inset 0 0 0 2px #258356;background:#eaf6ed}.v-try{margin-bottom:8px}footer{color:#5d6e64}.lesson-card :focus-visible,summary:focus-visible{outline:3px solid #3e8057;outline-offset:2px}
+@media(max-width:600px){.wrap{padding-inline:12px}.brand strong{font-size:17px}.brand small{font-size:11px}.mark{width:32px;height:32px;font-size:25px}.brand{gap:7px}.mast{padding:12px 0}.meter{width:105px}.bar-lab{font-size:10px}.lesson-tools{margin:10px 0 4px}.mode-bar{gap:14px}.mode-bar button{font-size:13px}.headers-demo span,.headers-demo strong{font-size:11px;padding:7px 2px;overflow-wrap:anywhere}.lesson-bottom{gap:8px}.page-turn button{padding:7px 10px}.lesson-card{padding:14px}.lesson-bottom label{font-size:13px}}
+
+</style>
+</head>
+<body>
+
+<header class="mast"><div class="wrap mast-inner"><div class="brand"><span class="mark" aria-hidden="true">▦</span><div><strong>Excel classroom</strong><small>Sales performance analysis</small></div></div><div class="meter"><div id="plabel" class="bar-lab"></div><div class="bar-out"><div id="bar" class="bar-in"></div></div></div></div></header>
+
+<nav class="tabs">
+  <div class="wrap">
+    <button class="active" data-tab="tasks">Lesson</button>
+    <button data-tab="data">Order data</button>
+    <button data-tab="cheat">Quick reference</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="err" id="errBox"></div>
+
+  <section id="tasks" class="active">
+    <div class="lesson-tools"><details id="picker"><summary>Browse tasks</summary><div class="pick-body"><input type="search" id="query" placeholder="Search tasks or formulas" aria-label="Search tasks or formulas"><select id="topic" aria-label="Filter tasks by topic"><option value="">All topics</option></select><div id="matches"></div></div></details></div>
+    <div id="taskList"></div>
+  </section>
+
+  <section id="data">
+    <div class="toolbar">
+      <label class="switch">
+        <input type="checkbox" id="toggleCalc" checked>
+        Show the 5 calculated columns (answers)
+      </label>
+    </div>
+    <div class="scroll">
+      <table id="dataTable">
+        <thead>
+          <tr>
+            <th>Order ID</th><th>Salesperson</th><th>Region</th><th>Product</th><th>Category</th>
+            <th>Units</th><th>Unit Price</th><th>Discount %</th><th>Payment</th>
+            <th class="calc">Gross Sales</th><th class="calc">Discount Amt</th><th class="calc">Net Sales</th>
+            <th class="calc">Status</th><th class="calc">Incentive</th>
+          </tr>
+        </thead>
+        <tbody id="dataBody"></tbody>
+        <tfoot id="dataFoot"></tfoot>
+      </table>
+    </div>
+    <div class="note">
+      Green = Net Sales ≥ ₹1,00,000 (<b>High</b>). Everything else is <b>Normal</b>.
+      Total Units = <b>506</b>, total orders = <b>25</b>.
+    </div>
+  </section>
+
+  <section id="cheat">
+    <h3>Formula reference used in this exam</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>What it does</th><th>Formula</th><th>Result here</th></tr></thead>
+        <tbody>
+          <tr><td>Gross Sales</td><td><code>=F2*G2</code></td><td>₹19,45,500 total</td></tr>
+          <tr><td>Discount Amount</td><td><code>=J2*H2</code></td><td>₹1,57,010 total</td></tr>
+          <tr><td>Net Sales</td><td><code>=J2-K2</code></td><td>₹17,88,490 total</td></tr>
+          <tr><td>Sales Status</td><td><code>=IF(L2&gt;=100000,"High","Normal")</code></td><td>7 High / 18 Normal</td></tr>
+          <tr><td>Incentive</td><td><code>=IF(L2&gt;=100000,2000,500)</code></td><td>₹23,000 total</td></tr>
+          <tr><td>Column totals</td><td><code>=SUM(J2:J26)</code></td><td>sum of any column</td></tr>
+          <tr><td>Highest Net Sales</td><td><code>=MAX(L2:L26)</code></td><td>₹2,02,500</td></tr>
+          <tr><td>Lowest Net Sales</td><td><code>=MIN(L2:L26)</code></td><td>₹4,000</td></tr>
+          <tr><td>West region total</td><td><code>=SUMIF(C2:C26,"West",L2:L26)</code></td><td>₹6,65,790</td></tr>
+          <tr><td>Electronics total</td><td><code>=SUMIF(E2:E26,"Electronics",L2:L26)</code></td><td>₹14,79,540</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Keyboard shortcuts that save time</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><b>Ctrl + B</b></td><td>Bold</td></tr>
+          <tr><td><b>Ctrl + 1</b></td><td>Format Cells dialog (currency, %, borders)</td></tr>
+          <tr><td><b>Ctrl + Shift + ↓</b></td><td>Select to the bottom of the column</td></tr>
+          <tr><td><b>Alt + =</b></td><td>AutoSum</td></tr>
+          <tr><td><b>F4</b></td><td>Repeat last action / lock a reference with $</td></tr>
+          <tr><td><b>Ctrl + Shift + L</b></td><td>Turn Filter on/off</td></tr>
+          <tr><td><b>Double-click fill handle</b></td><td>Copy formula down the whole column</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Common mistakes to avoid</h3>
+    <div class="tip">
+      1. Typing <b>₹</b> or a comma inside a formula — format it later instead.<br>
+      2. Using curly quotes <b>“High”</b> instead of straight quotes <b>"High"</b>.<br>
+      3. Leaving a blank column between data and new columns.<br>
+      4. Sorting only one column instead of the whole table (select A1:N26 first).<br>
+      5. Forgetting to tick <b>My data has headers</b> before sorting/filtering.
+    </div>
+  </section>
+</main>
+
+<footer>Excel classroom · Sales performance analysis</footer>
+<!-- Reference used to clarify the conditional formatting menu: https://support.microsoft.com/en-us/excel/use-conditional-formatting-to-highlight-information-in-excel -->
+
+<script>
+try {
+/* ---------- 1. DATA ---------- */
+var RAW = [
+  ["ORD101","Aarav","West","Laptop","Electronics",4,45000,0.10,"Card"],
+  ["ORD102","Diya","North","Chair","Furniture",12,2500,0.05,"UPI"],
+  ["ORD103","Krish","South","Phone","Electronics",8,18000,0.08,"Card"],
+  ["ORD104","Riya","East","Desk","Furniture",6,7000,0.10,"Cash"],
+  ["ORD105","Dev","West","Printer","Electronics",5,12000,0.05,"UPI"],
+  ["ORD106","Anaya","North","Notebook","Stationery",50,80,0.00,"Cash"],
+  ["ORD107","Yash","South","Laptop","Electronics",3,45000,0.12,"Card"],
+  ["ORD108","Kiara","East","Chair","Furniture",15,2500,0.08,"UPI"],
+  ["ORD109","Om","West","Phone","Electronics",10,18000,0.05,"Card"],
+  ["ORD110","Myra","North","Desk","Furniture",4,7000,0.10,"UPI"],
+  ["ORD111","Aarav","South","Printer","Electronics",7,12000,0.08,"Cash"],
+  ["ORD112","Diya","East","Notebook","Stationery",80,80,0.05,"UPI"],
+  ["ORD113","Krish","West","Laptop","Electronics",2,45000,0.05,"Card"],
+  ["ORD114","Riya","North","Phone","Electronics",6,18000,0.10,"UPI"],
+  ["ORD115","Dev","South","Chair","Furniture",20,2500,0.05,"Cash"],
+  ["ORD116","Anaya","East","Desk","Furniture",8,7000,0.08,"Card"],
+  ["ORD117","Yash","West","Notebook","Stationery",100,80,0.00,"UPI"],
+  ["ORD118","Kiara","North","Printer","Electronics",4,12000,0.12,"Card"],
+  ["ORD119","Om","South","Laptop","Electronics",5,45000,0.10,"UPI"],
+  ["ORD120","Myra","East","Phone","Electronics",7,18000,0.05,"Cash"],
+  ["ORD121","Aarav","North","Chair","Furniture",10,2500,0.08,"Card"],
+  ["ORD122","Diya","West","Desk","Furniture",5,7000,0.05,"UPI"],
+  ["ORD123","Krish","East","Printer","Electronics",6,12000,0.10,"Card"],
+  ["ORD124","Riya","South","Notebook","Stationery",120,80,0.00,"Cash"],
+  ["ORD125","Dev","West","Phone","Electronics",9,18000,0.08,"UPI"]
+];
+
+var ROWS = RAW.map(function(r){
+  var gross = r[5] * r[6];
+  var discAmt = Math.round(gross * r[7]);
+  var net = gross - discAmt;
+  return {
+    id:r[0], sp:r[1], region:r[2], product:r[3], cat:r[4],
+    units:r[5], price:r[6], disc:r[7], pay:r[8],
+    gross:gross, discAmt:discAmt, net:net,
+    status: net >= 100000 ? "High" : "Normal",
+    inc: net >= 100000 ? 2000 : 500
+  };
+});
+
+function inr(n){ return "\u20B9" + n.toLocaleString("en-IN"); }
+
+var TOT = {
+  gross: ROWS.reduce(function(a,r){return a+r.gross;},0),
+  disc : ROWS.reduce(function(a,r){return a+r.discAmt;},0),
+  net  : ROWS.reduce(function(a,r){return a+r.net;},0),
+  inc  : ROWS.reduce(function(a,r){return a+r.inc;},0),
+  units: ROWS.reduce(function(a,r){return a+r.units;},0)
+};
+
+/* ---------- 2. HELPERS ---------- */
+function escHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function escAttr(s){ return escHtml(s).replace(/"/g,"&quot;"); }
+
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "Copied \u2713";
+    btn.classList.add("ok");
+    setTimeout(function(){ btn.textContent = old; btn.classList.remove("ok"); }, 1400);
+  };
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+}
+
+/* ---------- 3. TASKS ---------- */
+var TASKS = [
+{n:1,tag:"Setup",title:"Create five new columns: Gross Sales, Discount Amount, Net Sales, Sales Status, Incentive",
+ steps:[
+  "First check J:N. If they contain task-list text, cut that text and paste it into a separate sheet named <b>Tasks</b>. Then click <b>J1</b>, directly after <i>Payment</i>.",
+  "Type <b>Gross Sales</b> \u2192 <b>Tab</b> \u2192 <b>Discount Amount</b> \u2192 Tab \u2192 <b>Net Sales</b> \u2192 Tab \u2192 <b>Sales Status</b> \u2192 Tab \u2192 <b>Incentive</b> \u2192 <b>Enter</b>.",
+  "Select <b>A1:N1</b> and press <b>Ctrl+B</b> so every heading is bold.",
+  "Check that headings J1:N1 are next to the original data, with no blank columns between them."
+ ],
+ answer:"Row 1 now reads: Order ID \u00B7 Salesperson \u00B7 Region \u00B7 Product \u00B7 Category \u00B7 Units \u00B7 Unit Price \u00B7 Discount % \u00B7 Payment \u00B7 <b>Gross Sales \u00B7 Discount Amount \u00B7 Net Sales \u00B7 Sales Status \u00B7 Incentive</b>.",
+ tip:"Never leave a blank column between the data and the new columns \u2014 SUM, filters and pivot tables stop reading at a blank column."},
+
+{n:2,tag:"Formula",title:"Calculate Gross Sales = Units \u00D7 Unit Price",
+ steps:[
+  "Click <b>J2</b>.",
+  "Type <code>=F2*G2</code> and press <b>Enter</b> (F = Units, G = Unit Price).",
+  "Click J2 again and hover the bottom-right corner until the cursor becomes a thin black <b>+</b>.",
+  "<b>Double-click</b> the fill handle \u2014 the formula fills down to J26 automatically.",
+  "Check J2 = <b>180,000</b> (4 \u00D7 45,000). If it is, everything is correct."
+ ],
+ formula:"=F2*G2",
+ answer:"Gross Sales column total = <b>\u20B919,45,500</b>",
+ tip:"If you only see one cell filled, drag the fill handle down to J26 manually instead of double-clicking."},
+
+{n:3,tag:"Formula",title:"Calculate Discount Amount using Gross Sales and Discount %",
+ steps:[
+  "Click <b>K2</b>.",
+  "Type <code>=J2*H2</code> and press Enter.",
+  "Fill down to K26 (double-click the fill handle).",
+  "Check K2 = <b>18,000</b> (10% of 180,000)."
+ ],
+ formula:"=J2*H2",
+ answer:"Total Discount Amount = <b>\u20B91,57,010</b>",
+ tip:"Column H is already stored as a decimal (0.1 = 10%), so no /100 is needed."},
+
+{n:4,tag:"Formula",title:"Calculate Net Sales = Gross Sales \u2212 Discount Amount",
+ steps:[
+  "Click <b>L2</b>.",
+  "Type <code>=J2-K2</code> and press Enter.",
+  "Fill down to L26.",
+  "Check L2 = <b>162,000</b> (180,000 \u2212 18,000)."
+ ],
+ formula:"=J2-K2",
+ answer:"Total Net Sales = <b>\u20B917,88,490</b>",
+ tip:"Cross-check: Total Gross (19,45,500) \u2212 Total Discount (1,57,010) must equal Total Net (17,88,490)."},
+
+{n:5,tag:"Logic",title:'Use IF to show "High" when Net Sales \u2265 \u20B91,00,000, otherwise "Normal"',
+ steps:[
+  "Click <b>M2</b>.",
+  'Type <code>=IF(L2&gt;=100000,"High","Normal")</code> and press Enter.',
+  "Fill down to M26.",
+  "Check: ORD101 shows <b>High</b>, ORD102 shows <b>Normal</b>."
+ ],
+ formula:'=IF(L2>=100000,"High","Normal")',
+ answer:"<b>7 High</b> orders (ORD101, 103, 107, 109, 119, 120, 125) and <b>18 Normal</b> orders.",
+ tip:'Use straight quotes " not curly \u201C \u201D. Text inside IF must always be inside double quotes.'},
+
+{n:6,tag:"Logic",title:"Use IF to give \u20B92,000 incentive when Net Sales \u2265 \u20B91,00,000, otherwise \u20B9500",
+ steps:[
+  "Click <b>N2</b>.",
+  "Type <code>=IF(L2&gt;=100000,2000,500)</code> and press Enter.",
+  "Fill down to N26.",
+  "Check: ORD101 = <b>2000</b>, ORD102 = <b>500</b>."
+ ],
+ formula:"=IF(L2>=100000,2000,500)",
+ answer:"Total Incentive = 7\u00D72000 + 18\u00D7500 = <b>\u20B923,000</b>",
+ tip:"Do NOT type \u20B9 or commas inside the formula. Type plain 2000 and 500 \u2014 you will format it as currency in Task 26."},
+
+{n:7,tag:"Function",title:"Use SUM to total Gross Sales, Discount Amount, Net Sales and Incentives",
+ steps:[
+  "Click <b>J27</b> (the first empty row under your data).",
+  "Type <code>=SUM(J2:J26)</code> and press Enter.",
+  "Copy J27 into <b>K27:L27</b>. In <b>N27</b>, enter <code>=SUM(N2:N26)</code>. Leave <b>M27</b> blank because Sales Status is text.",
+  "Alternative: use <b>Alt + =</b> separately in J27, K27, L27 and N27. Check the selected range before pressing Enter.",
+  "Bold row 27 to make it look like a total row."
+ ],
+ formula:"=SUM(J2:J26)",
+ answer:"Gross <b>\u20B919,45,500</b> \u00B7 Discount <b>\u20B91,57,010</b> \u00B7 Net <b>\u20B917,88,490</b> \u00B7 Incentive <b>\u20B923,000</b>",
+ tip:"If SUM returns 0, your numbers are stored as text. Select the column \u2192 Data \u2192 Text to Columns \u2192 Finish."},
+
+{n:8,tag:"Function",title:"Use MAX to find the highest Net Sales value",
+ steps:[
+  "Click an empty cell, e.g. <b>P2</b>.",
+  "Type <code>=MAX(L2:L26)</code> and press Enter.",
+  "Label it in P1: <b>Highest Net Sales</b>."
+ ],
+ formula:"=MAX(L2:L26)",
+ answer:"<b>\u20B92,02,500</b> \u2014 ORD119, Om, South, Laptop (5 \u00D7 45,000 less 10%).",
+ tip:"To see WHICH order it is, use =INDEX(A2:A26,MATCH(MAX(L2:L26),L2:L26,0)) \u2192 returns ORD119."},
+
+{n:9,tag:"Function",title:"Use MIN to find the lowest Net Sales value",
+ steps:[
+  "Click an empty cell, e.g. <b>P3</b>.",
+  "Type <code>=MIN(L2:L26)</code> and press Enter.",
+  "Label it: <b>Lowest Net Sales</b>."
+ ],
+ formula:"=MIN(L2:L26)",
+ answer:"<b>\u20B94,000</b> \u2014 ORD106, Anaya, North, Notebook (50 \u00D7 80, 0% discount).",
+ tip:"MIN ignores blanks and text. It only fails if the range contains error values."},
+
+{n:10,tag:"Function",title:'Use SUMIF to total Net Sales for the West region',
+ steps:[
+  "Click an empty cell, e.g. <b>P5</b>.",
+  'Type <code>=SUMIF(C2:C26,"West",L2:L26)</code> and press Enter.',
+  "Label it <b>West Region Net Sales</b> in P4.",
+  "Structure of SUMIF: (where to look, what to look for, what to add up)."
+ ],
+ formula:'=SUMIF(C2:C26,"West",L2:L26)',
+ answer:"<b>\u20B96,65,790</b> from 7 West orders (ORD101, 105, 109, 113, 117, 122, 125).",
+ tip:'The criteria can also be a cell reference: =SUMIF(C2:C26,P1,L2:L26). Text criteria need quotes; numbers do not.'},
+
+{n:11,tag:"Function",title:"Use SUMIF to total Net Sales for the Electronics category",
+ steps:[
+  "Click an empty cell, e.g. <b>P7</b>.",
+  'Type <code>=SUMIF(E2:E26,"Electronics",L2:L26)</code> and press Enter.',
+  "Label it <b>Electronics Net Sales</b> in P6."
+ ],
+ formula:'=SUMIF(E2:E26,"Electronics",L2:L26)',
+ answer:"<b>\u20B914,79,540</b> from 13 Electronics orders \u2014 82.7% of all revenue.",
+ tip:"Check: Electronics + Furniture + Stationery = 14,79,540 + 2,81,270 + 27,680 = 17,88,490 \u2714"},
+
+{n:12,tag:"Format",title:"Conditional formatting: green for Net Sales \u2265 \u20B91,00,000, red for below \u20B950,000",
+ steps:[
+  "Select <b>L2:L26</b> (the whole Net Sales column, no header).",
+  "Home \u2192 <b>Conditional Formatting</b> \u2192 <b>New Rule</b> \u2192 <b>Format only cells that contain</b>. Choose <b>Cell Value</b> and <b>greater than or equal to</b>.",
+  "Type <b>100000</b> \u2192 <b>Format</b> \u2192 choose a green fill and dark green font \u2192 OK \u2192 OK.",
+  "With L2:L26 still selected: Conditional Formatting \u2192 Highlight Cells Rules \u2192 <b>Less Than</b>.",
+  "Type <b>50000</b> \u2192 choose <b>Light Red Fill with Dark Red Text</b> \u2192 OK.",
+  "Verify with Conditional Formatting \u2192 Manage Rules \u2014 the range must say $L$2:$L$26 on both rules."
+ ],
+ answer:"7 cells turn green (\u2265 \u20B91,00,000) and 12 cells turn red (< \u20B950,000). Values between \u20B950,000 and \u20B91,00,000 stay plain.",
+ tip:"Never type the \u20B9 sign or a comma in the rule value \u2014 type 100000 and 50000 only."},
+
+{n:13,tag:"Format",title:"Apply Data Bars to Net Sales and highlight the highest value",
+ steps:[
+  "Select <b>L2:L26</b>.",
+  "Home \u2192 Conditional Formatting \u2192 <b>Data Bars</b> \u2192 Gradient Fill (Green).",
+  "Now highlight the top value: with L2:L26 still selected, Conditional Formatting \u2192 <b>Top/Bottom Rules</b> \u2192 Top 10 Items.",
+  "Change 10 to <b>1</b> in the box \u2192 choose a dark fill / bold format \u2192 OK.",
+  "The longest bar and the dark cell both belong to ORD119 (\u20B92,02,500) \u2014 that is the highest Net Sales."
+ ],
+ answer:"Data bars scale automatically; the largest bar = <b>\u20B92,02,500</b> (ORD119).",
+ tip:"Data bars are visual only \u2014 they change nothing in the cell value, so your SUM and pivots still work."},
+
+{n:14,tag:"SortFilter",title:"Sort the complete dataset by Net Sales, Largest to Smallest",
+ steps:[
+  "Click the <b>Name Box</b> to the left of the formula bar, type <b>A1:N26</b> and press Enter to select only the data table.",
+  "Data \u2192 <b>Sort</b>.",
+  "Tick <b>My data has headers</b>.",
+  "Sort by \u2192 <b>Net Sales</b> \u00B7 Order \u2192 <b>Largest to Smallest</b> \u2192 OK.",
+  "Top row should now be <b>ORD119</b> (\u20B92,02,500) and the last row <b>ORD106</b> (\u20B94,000)."
+ ],
+ answer:"Sorted order starts: ORD119 2,02,500 \u2192 ORD109 1,71,000 \u2192 ORD101 1,62,000 \u2192 ORD125 1,49,040 \u2026",
+ tip:"Always select the WHOLE table. Sorting a single column scrambles the other columns and destroys your data."},
+
+{n:15,tag:"SortFilter",title:"Sort by Region A\u2192Z, then by Net Sales Largest to Smallest",
+ steps:[
+  "Select <b>A1:N26</b>.",
+  "Data \u2192 Sort \u2192 tick <b>My data has headers</b>.",
+  "Level 1: Sort by <b>Region</b>, Order <b>A to Z</b>.",
+  "Click <b>Add Level</b>.",
+  "Level 2: Sort by <b>Net Sales</b>, Order <b>Largest to Smallest</b> \u2192 OK.",
+  "Result: East rows first (ORD120 1,19,700 at the top), then North, then South, then West (ORD109 1,71,000 at the top of West)."
+ ],
+ answer:"Groups appear alphabetically East \u2192 North \u2192 South \u2192 West, and inside each region the biggest Net Sales comes first.",
+ tip:"Click <b>Options</b> in the Sort box to check \u201CSort left to right\u201D is OFF \u2014 it must be top-to-bottom here."},
+
+{n:16,tag:"SortFilter",title:"Filter to show only West region records",
+ steps:[
+  "Click any cell inside the table, e.g. A1.",
+  "Data \u2192 <b>Filter</b> (or press <b>Ctrl+Shift+L</b>). Drop-down arrows appear in row 1.",
+  "Click the arrow on <b>Region</b> (C1).",
+  "Uncheck <b>(Select All)</b>, then tick only <b>West</b> \u2192 OK.",
+  "Excel shows only 7 rows: ORD101, 105, 109, 113, 117, 122, 125."
+ ],
+ answer:"7 West orders \u00B7 Net Sales total <b>\u20B96,65,790</b> \u00B7 Units 135.",
+ tip:"Click the funnel icon \u2192 Clear Filter to bring all rows back. Never delete filtered rows to clean data."},
+
+{n:17,tag:"SortFilter",title:"Filter Electronics orders that have High Sales Status",
+ steps:[
+  "Clear earlier filters first (Data \u2192 Clear). If filter arrows are missing, turn Filter on (Data \u2192 Filter).",
+  "Category drop-down \u2192 tick only <b>Electronics</b> \u2192 OK.",
+  "Sales Status drop-down \u2192 tick only <b>High</b> \u2192 OK.",
+  "You should see exactly <b>7 rows</b>."
+ ],
+ answer:"ORD101 \u20B91,62,000 \u00B7 ORD103 \u20B91,32,480 \u00B7 ORD107 \u20B91,18,800 \u00B7 ORD109 \u20B91,71,000 \u00B7 ORD119 \u20B92,02,500 \u00B7 ORD120 \u20B91,19,700 \u00B7 ORD125 \u20B91,49,040. Total = <b>\u20B910,55,520</b>.",
+ tip:"Filters on two columns work together (AND logic) \u2014 a row must satisfy both to stay visible."},
+
+{n:18,tag:"SortFilter",title:"Filter records where Discount % is 10% or more",
+ steps:[
+  "Clear earlier filters first (Data \u2192 Clear), then click the arrow on <b>Discount %</b> (H1).",
+  "Choose <b>Number Filters</b> \u2192 <b>Greater Than Or Equal To</b>.",
+  "Type <b>0.1</b> (not 10 \u2014 the cell stores 0.1 for 10%) \u2192 OK.",
+  "8 rows remain."
+ ],
+ answer:"ORD101, 104, 107, 110, 114, 118, 119, 123 \u2192 <b>8 orders</b>.",
+ tip:"If you type 10 in that box you get zero rows \u2014 because 10 means 1000%. Always filter on the decimal value."},
+
+{n:19,tag:"Pivot",title:"Pivot Table 1 \u2014 Region-wise Sum of Net Sales, Sum of Units and Count of Orders",
+ steps:[
+  "Select <b>A1:N26</b> (exclude total row 27) \u2192 Insert \u2192 <b>PivotTable</b> \u2192 confirm the source range \u2192 New Worksheet \u2192 OK.",
+  "Drag <b>Region</b> into <b>Rows</b>.",
+  "Drag <b>Net Sales</b> into <b>Values</b> \u2014 it should say \u201CSum of Net Sales\u201D.",
+  "Drag <b>Units</b> into <b>Values</b> (Sum of Units).",
+  "Drag <b>Order ID</b> into <b>Values</b> \u2192 click it \u2192 Value Field Settings \u2192 <b>Count</b>.",
+  "Format <b>Sum of Net Sales</b> as currency. Keep <b>Sum of Units</b> and <b>Count of Orders</b> as whole numbers."
+ ],
+ answer:'<table class="mini"><tr><th>Region</th><th>Sum of Net Sales</th><th>Sum of Units</th><th>Count of Orders</th></tr><tr><td>East</td><td>\u20B93,14,400</td><td>122</td><td>6</td></tr><tr><td>North</td><td>\u20B92,20,140</td><td>86</td><td>6</td></tr><tr><td>South</td><td>\u20B95,88,160</td><td>163</td><td>6</td></tr><tr><td>West</td><td>\u20B96,65,790</td><td>135</td><td>7</td></tr><tr><td><b>Grand Total</b></td><td><b>\u20B917,88,490</b></td><td><b>506</b></td><td><b>25</b></td></tr></table>',
+ tip:"If a value shows \u201CCount of Net Sales\u201D instead of \u201CSum\u201D, the column contains text instead of numbers."},
+
+{n:20,tag:"Pivot",title:"Pivot Table 2 \u2014 Category in Rows, Sales Status in Columns, Sum of Net Sales in Values",
+ steps:[
+  "Select <b>A1:N26</b> on Sales_Data, excluding total row 27 \u2192 Insert \u2192 PivotTable \u2192 New Worksheet.",
+  "Drag <b>Category</b> into <b>Rows</b>.",
+  "Drag <b>Sales Status</b> into <b>Columns</b>.",
+  "Drag <b>Net Sales</b> into <b>Values</b> (Sum).",
+  "Right-click the pivot \u2192 PivotTable Options \u2192 Layout \u2192 tick \u201CFor empty cells show 0\u201D.",
+  "Add Data Bars or a colour scale if you want it to look visual."
+ ],
+ answer:'<table class="mini"><tr><th>Category</th><th>High</th><th>Normal</th><th>Total</th></tr><tr><td>Electronics</td><td>\u20B910,55,520</td><td>\u20B94,24,020</td><td>\u20B914,79,540</td></tr><tr><td>Furniture</td><td>0</td><td>\u20B92,81,270</td><td>\u20B92,81,270</td></tr><tr><td>Stationery</td><td>0</td><td>\u20B927,680</td><td>\u20B927,680</td></tr><tr><td><b>Grand Total</b></td><td><b>\u20B910,55,520</b></td><td><b>\u20B97,32,970</b></td><td><b>\u20B917,88,490</b></td></tr></table>',
+ tip:"Every single High order comes from Electronics \u2014 the other two categories never cross \u20B91,00,000."},
+
+{n:21,tag:"Pivot",title:"Pivot Table 3 \u2014 Salesperson with Sum of Net Sales, Sum of Incentives, Count of Orders (sorted)",
+ steps:[
+  "Select <b>A1:N26</b> on Sales_Data, excluding total row 27 \u2192 Insert \u2192 PivotTable \u2192 New Worksheet.",
+  "Drag <b>Salesperson</b> into <b>Rows</b>.",
+  "Drag <b>Net Sales</b> into Values (Sum), <b>Incentive</b> into Values (Sum), <b>Order ID</b> into Values (Count).",
+  "Right-click any Net Sales figure \u2192 <b>Sort</b> \u2192 <b>Largest to Smallest</b>.",
+  "Format the money columns as currency."
+ ],
+ answer:'<table class="mini"><tr><th>Salesperson</th><th>Net Sales</th><th>Incentives</th><th>Orders</th></tr><tr><td>Om</td><td>\u20B93,73,500</td><td>\u20B94,000</td><td>2</td></tr><tr><td>Krish</td><td>\u20B92,82,780</td><td>\u20B93,000</td><td>3</td></tr><tr><td>Aarav</td><td>\u20B92,62,280</td><td>\u20B93,000</td><td>3</td></tr><tr><td>Dev</td><td>\u20B92,53,540</td><td>\u20B93,000</td><td>3</td></tr><tr><td>Myra</td><td>\u20B91,44,900</td><td>\u20B92,500</td><td>2</td></tr><tr><td>Riya</td><td>\u20B91,44,600</td><td>\u20B91,500</td><td>3</td></tr><tr><td>Yash</td><td>\u20B91,26,800</td><td>\u20B92,500</td><td>2</td></tr><tr><td>Kiara</td><td>\u20B976,740</td><td>\u20B91,000</td><td>2</td></tr><tr><td>Diya</td><td>\u20B967,830</td><td>\u20B91,500</td><td>3</td></tr><tr><td>Anaya</td><td>\u20B955,520</td><td>\u20B91,000</td><td>2</td></tr><tr><td><b>Total</b></td><td><b>\u20B917,88,490</b></td><td><b>\u20B923,000</b></td><td><b>25</b></td></tr></table>',
+ tip:"Om earns the most with just 2 orders \u2014 proving that order VALUE matters more than order COUNT."},
+
+{n:22,tag:"Analysis",title:"Which region generated the highest total Net Sales?",
+ steps:[
+  'Use the Task 19 pivot, or type <code>=SUMIF(C2:C26,"West",L2:L26)</code> four times with a different region each time.',
+  "Compare the four totals.",
+  "Write the answer under a heading \u201CRegion with highest Net Sales\u201D."
+ ],
+ formula:'=SUMIF(C2:C26,"West",L2:L26)',
+ answer:"<b>West</b> \u2014 \u20B96,65,790 (37.2% of total revenue), ahead of South \u20B95,88,160, East \u20B93,14,400 and North \u20B92,20,140.",
+ tip:"West wins even though it has only 135 units, because it sells the expensive Laptop and Phone lines."},
+
+{n:23,tag:"Analysis",title:"Which product category generated the highest total Net Sales?",
+ steps:[
+  'Use the Task 20 pivot, or type <code>=SUMIF(E2:E26,"Electronics",L2:L26)</code> for each category.',
+  "Compare Electronics, Furniture and Stationery."
+ ],
+ formula:'=SUMIF(E2:E26,"Electronics",L2:L26)',
+ answer:"<b>Electronics</b> \u2014 \u20B914,79,540, which is 82.7% of total revenue. Furniture \u20B92,81,270 (15.7%), Stationery \u20B927,680 (1.5%).",
+ tip:"It is also the only category that ever reaches the \u20B91,00,000 High threshold."},
+
+{n:24,tag:"Analysis",title:"Which salesperson generated the highest Net Sales, and how many High orders do they have?",
+ steps:[
+  "Use the Task 21 pivot sorted Largest to Smallest \u2014 the top name is your answer.",
+  'To count their High orders: <code>=COUNTIFS(B2:B26,"Om",M2:M26,"High")</code>.',
+  "Write both answers under headings."
+ ],
+ formula:'=COUNTIFS(B2:B26,"Om",M2:M26,"High")',
+ answer:"<b>Om</b> \u2014 \u20B93,73,500 from 2 orders, and <b>both</b> are High (ORD109 \u20B91,71,000 and ORD119 \u20B92,02,500).",
+ tip:"Om is the only salesperson whose orders are 100% High status \u2014 worth mentioning in Task 25."},
+
+{n:25,tag:"Analysis",title:"Suggest two strategies to improve the company's sales performance",
+ steps:[
+  "Look at what the numbers already told you: Electronics dominates, West leads, Om is top performer, total discount leakage is \u20B91,57,010 (8.07% of gross), and 18 of 25 orders sit below \u20B91,00,000.",
+  "Write two clear, actionable strategies \u2014 each with a number to back it up.",
+  "Put them in a text box or a \u201CRecommendations\u201D section on the Pivot_Analysis sheet."
+ ],
+ answer:"<b>Strategy 1 \u2014 Double down on Electronics in the West region.</b> Electronics is 82.7% of revenue and West is the top region (\u20B96,65,790). Give the West team more Laptop and Phone stock plus targets, and replicate Om's selling pattern across the other 9 salespeople.<br><br><b>Strategy 2 \u2014 Control discount leakage and push Normal orders above \u20B91,00,000.</b> Discounts cost \u20B91,57,010 (8.07% of gross) while 18 of 25 orders stay below the High threshold. Cap discretionary discounts at 10%, bundle low-value Stationery/Furniture orders into bigger packages, and set a minimum order value so more orders qualify for High status.",
+ tip:"Examiners reward answers that quote actual figures from the pivot tables \u2014 always link the strategy back to a number."},
+
+{n:26,tag:"Format",title:"Format currency in \u20B9, discounts as %, plus borders, bold headings and column widths",
+ steps:[
+  "Select <b>J2:L26</b> and <b>N2:N26</b> (hold Ctrl to select both) \u2192 <b>Ctrl+1</b> \u2192 Number \u2192 <b>Custom</b> \u2192 type <code>\u20B9#,##0</code> \u2192 OK.",
+  "Select <b>H2:H26</b> \u2192 Ctrl+1 \u2192 <b>Percentage</b> \u2192 0 decimal places \u2192 OK.",
+  "Select <b>G2:G26</b> (Unit Price) \u2192 Ctrl+1 \u2192 Currency \u2192 symbol \u20B9 \u2192 OK.",
+  "Select <b>A1:N26</b> \u2192 Home \u2192 Borders \u2192 <b>All Borders</b>.",
+  "Select <b>A1:N1</b> \u2192 <b>Ctrl+B</b> (bold) \u2192 optionally add a fill colour.",
+  "Select columns A:N \u2192 Home \u2192 Format \u2192 <b>AutoFit Column Width</b>.",
+  "Freeze the header row: View \u2192 Freeze Panes \u2192 Freeze Top Row."
+ ],
+ answer:"Money cells show \u20B9; the Discount % column shows 10%, 5%, 8% etc. Digit grouping follows your Excel locale: choose <b>English (India)</b> in currency formatting for Indian-style grouping (\u20B917,88,490). Borders and bold headers make the sheet readable.",
+ tip:"If \u20B9 appears as a weird symbol, pick a font like Calibri or Arial \u2014 the \u20B9 glyph may be missing in some fonts."},
+
+{n:27,tag:"Setup",title:"Rename the sheet to Sales_Data, add a Pivot_Analysis sheet, save as Sales_Performance_Analysis.xlsx",
+ steps:[
+  "<b>Double-click</b> the sheet tab that says \u201CSheet1\u201D \u2192 type <b>Sales_Data</b> \u2192 press Enter.",
+  "Click the <b>+</b> next to the tab (or Shift+F11) \u2192 double-click its tab \u2192 rename it <b>Pivot_Analysis</b>.",
+  "Move all three pivot tables (Tasks 19, 20, 21) and your Task 22\u201325 answers onto the Pivot_Analysis sheet \u2014 cut the pivot, click the new sheet tab, paste.",
+  "File \u2192 <b>Save As</b> \u2192 choose <b>Excel Workbook (*.xlsx)</b> \u2192 file name: <b>Sales_Performance_Analysis</b> \u2192 Save.",
+  "Final check: the title bar should read Sales_Performance_Analysis.xlsx and the status bar must NOT say \u201CCompatibility Mode\u201D."
+ ],
+ answer:"Workbook saved as <b>Sales_Performance_Analysis.xlsx</b> with a <b>Sales_Data</b> sheet and a <b>Pivot_Analysis</b> sheet.",
+ tip:"Never save as .csv \u2014 a CSV keeps only one sheet and destroys all formulas, formatting and pivots."}
+];
+
+/* Self-contained teaching illustrations, using the lesson's own data. */
+function vBox(label,value,cls){return '<div class="v-box '+(cls||'')+'">'+label+'<b>'+value+'</b></div>';}
+function vFlow(parts){return '<div class="v-flow">'+parts.join('<span class="v-arrow" aria-hidden="true">→</span>')+'</div>';}
+function vPath(parts){return '<div class="v-path">'+parts.map(function(p){return '<span>'+escHtml(p)+'</span>';}).join(' › ')+'</div>';}
+function vTable(head,rows){return '<div class="v-small"><table><thead><tr>'+head.map(function(h){return '<th>'+escHtml(h)+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr class="'+(r.cls||'')+'">'+r.cells.map(function(c){return '<td>'+escHtml(c)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';}
+function vOrders(rows,extra){return vTable(['Order ID','Region',extra==='cat'?'Category':'Net Sales'],rows.map(function(r){return {cells:[r.id,r.region,extra==='cat'?r.cat:inr(r.net)]};}));}
+function vChart(key){var groups={};ROWS.forEach(function(r){groups[r[key]]=(groups[r[key]]||0)+r.net;});var list=Object.keys(groups).map(function(k){return [k,groups[k]];}).sort(function(a,b){return b[1]-a[1];});return '<div class="v-chart" role="img" aria-label="Net Sales comparison. '+list.map(function(p){return p[0]+': '+inr(p[1]);}).join('; ')+'">'+list.map(function(p,i){return '<div class="v-bar-row"><span>'+p[0]+(i===0?' ★':'')+'</span><div class="v-bar-track"><div class="v-bar-fill '+(i===0?'winner':'')+'" style="width:'+(p[1]/list[0][1]*100).toFixed(2)+'%"></div></div><span class="v-bar-value">'+inr(p[1])+'</span></div>';}).join('')+'</div>';}
+/* Draw a crisp worksheet picture. Source cells are blue; the destination is green. */
+function vSheet(cols,rows,opt){opt=opt||{};var w=840,left=40,cw=(w-left)/cols.length,top=126,rh=35,height=top+rh*(rows.length+2)+28;
+var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+height+'" role="img" aria-label="'+escAttr(opt.alt||'Illustrated Excel worksheet with selected cells')+'"><title>'+escHtml(opt.alt||'Excel worksheet example')+'</title>';
+function rect(x,y,wi,he,fill,stroke){return '<rect x="'+x+'" y="'+y+'" width="'+wi+'" height="'+he+'" fill="'+fill+'"'+(stroke?' stroke="'+stroke+'"':'')+'/>';}
+function txt(x,y,text,color,size,bold){return '<text x="'+x+'" y="'+y+'" fill="'+(color||'#334155')+'" font-family="Segoe UI,Arial,sans-serif" font-size="'+(size||13)+'"'+(bold?' font-weight="600"':'')+'>'+escHtml(text)+'</text>';}
+svg+=rect(0,0,w,32,'#217346')+txt(14,21,'X   Sales_Data','#fff',13,true)+txt(625,21,'TEACHING DIAGRAM','#d2efdd',11);
+svg+=rect(0,32,w,35,'#f4f6f5')+txt(15,55,'File     Home     Insert     Page Layout     Formulas     Data     Review     View','#334155',12);
+svg+=rect(0,67,w,45,'#fff')+rect(10,76,95,26,'#f8faf9','#cbd5ce')+txt(20,94,opt.address||'J2','#1f4f33',13,true)+txt(123,94,'fx','#64748b',14)+rect(152,76,677,26,'#fff','#cbd5ce')+txt(162,94,opt.formula||'','#14532d',14,true);
+svg+=rect(0,112,w,14,'#f7f9f8');
+cols.forEach(function(c,j){svg+=rect(left+j*cw,top,cw,rh,'#e8eeea','#d1dad4')+txt(left+j*cw+9,top+23,c[0],'#52665a',12,true)+rect(left+j*cw,top+rh,cw,rh,'#eaf4ee','#d1dad4')+txt(left+j*cw+9,top+rh+23,c[1],'#1e5032',12,true);});
+svg+=rect(0,top,left,rh,'#e8eeea','#d1dad4')+rect(0,top+rh,left,rh,'#e8eeea','#d1dad4')+txt(11,top+rh+23,'1','#64748b',12);
+rows.forEach(function(r,i){var y=top+rh*(i+2);svg+=rect(0,y,left,rh,'#f0f4f1','#d1dad4')+txt(9,y+23,String(r.n),'#64748b',12);r.cells.forEach(function(val,j){var cell=cols[j][0]+r.n,selected=cell===opt.address,source=(opt.sources||[]).indexOf(cell)>=0;var fill=selected?'#e8f7ee':source?'#e5f0ff':((opt.colors||{})[cell]||'#fff');svg+=rect(left+j*cw,y,cw,rh,fill,selected?'#16804a':source?'#60a5fa':'#dce4df')+txt(left+j*cw+9,y+23,val,selected?'#14532d':'#334155',13,selected);if(selected)svg+=rect(left+(j+1)*cw-4,y+rh-4,7,7,'#16804a');});});
+svg+=txt(12,height-9,'◀    ▶       Sales_Data     +','#217346',12,true)+'</svg>';return '<div class="visual-picture">'+svg+'</div>';}
+function vPivot(rows,columns,values){var fields=rows.concat(columns,values.map(function(x){return x.replace(/^(Sum|Count) of /,'');}));return vPath(['Insert','PivotTable','New Worksheet'])+'<div class="v-pivot"><div class="v-fields"><h4>1. Find these fields</h4>'+fields.map(function(f){return '<span class="v-field">☑ '+f+'</span>';}).join('')+'</div><div><h4>2. Drag each field into its box ↓</h4><div class="v-zones"><div class="v-zone"><b>Filters</b>Leave empty</div><div class="v-zone"><b>Columns</b>'+(columns.length?columns.join('<br>'):'Leave empty')+'</div><div class="v-zone"><b>Rows</b>'+rows.map(function(r){return '<span class="v-field">'+r+'</span>';}).join('')+'</div><div class="v-zone"><b>Values</b>'+values.map(function(r){return '<span class="v-field">'+r+'</span>';}).join('')+'</div></div></div></div>';}
+function visualFor(t){var n=t.n,p='',caption='',r=ROWS[0];
+if(n===1){p=vSheet([['I','Payment'],['J','Gross Sales'],['K','Discount Amount'],['L','Net Sales'],['M','Sales Status'],['N','Incentive']],[{n:2,cells:['Card','','','','','']}],{address:'J1',formula:'Gross Sales',alt:'Add five headings in J1 to N1, directly after Payment in I1.'});caption='Start at J1. Type a heading, press Tab, and type the next heading. The picture shows your five new columns.';p+=vFlow([vBox('Click','J1'),vBox('Type','Gross Sales'),vBox('Next cell','Tab → K1','amber')]);}
+else if(n>=2&&n<=4){var cfg={2:{cols:[['F','Units'],['G','Unit Price'],['J','Gross Sales']],a:'J2',src:['F2','G2'],vals:[4,'45,000','1,80,000'],vals3:[12,'2,500','30,000'],parts:[vBox('F2 · Units','4','blue'),vBox('G2 · Unit Price','× 45,000','blue'),vBox('J2 · Gross Sales','1,80,000')],end:'J26'},3:{cols:[['J','Gross Sales'],['H','Discount %'],['K','Discount Amount']],a:'K2',src:['J2','H2'],vals:['1,80,000','10%','18,000'],vals3:['30,000','5%','1,500'],parts:[vBox('J2 · Gross Sales','1,80,000','blue'),vBox('H2 · Discount','× 10%','blue'),vBox('K2 · Discount Amount','18,000')],end:'K26'},4:{cols:[['J','Gross Sales'],['K','Discount Amount'],['L','Net Sales']],a:'L2',src:['J2','K2'],vals:['1,80,000','18,000','1,62,000'],vals3:['30,000','1,500','28,500'],parts:[vBox('J2 · Gross Sales','1,80,000','blue'),vBox('K2 · Discount','− 18,000','blue'),vBox('L2 · Net Sales','1,62,000')],end:'L26'}}[n];p=vSheet(cfg.cols,[{n:2,cells:cfg.vals},{n:3,cells:cfg.vals3}],{address:cfg.a,formula:t.formula,sources:cfg.src,alt:'Enter '+t.formula+' in '+cfg.a+'. Blue cells supply the numbers; the green cell contains the result.'})+vFlow(cfg.parts);caption='Blue cells = numbers used in the formula. Green cell = your answer. Double-click the tiny green square at the bottom-right of '+cfg.a+' to fill down to '+cfg.end+'. Shown columns are excerpts from the worksheet.';}
+else if(n===5||n===6){p=vSheet([['L','Net Sales'],[n===5?'M':'N',n===5?'Sales Status':'Incentive']],[{n:2,cells:['1,62,000',n===5?'High':'2,000']},{n:3,cells:['28,500',n===5?'Normal':'500']}],{address:n===5?'M2':'N2',formula:t.formula,sources:['L2'],alt:'IF compares Net Sales with 100000. ORD101 follows the Yes branch; ORD102 follows the No branch.'});p+='<div class="v-decision">Is Net Sales ≥ ₹1,00,000?</div><div class="v-branch"><div>↙ YES · example ₹1,62,000<b>'+(n===5?'High':'₹2,000 incentive')+'</b></div><div>NO · example ₹28,500 ↘<b>'+(n===5?'Normal':'₹500 incentive')+'</b></div></div>';p+='<div class="v-try"><label>Try it: change Net Sales <output id="try-value-'+n+'">₹1,62,000</output></label><input class="v-slider" data-task="'+n+'" type="range" min="0" max="250000" step="1000" value="162000" aria-label="Try different Net Sales values"><div class="v-live">Result: <output id="try-result-'+n+'">'+(n===5?'High':'₹2,000')+'</output></div></div>';caption='At exactly ₹1,00,000 the condition is TRUE, because ≥ means greater than OR equal to. This practice slider only changes this example.';}
+else if(n===7){p=vSheet([['J','Gross Sales'],['K','Discount Amount'],['L','Net Sales'],['N','Incentive']],[{n:2,cells:['1,80,000','18,000','1,62,000','2,000']},{n:'…',cells:['…','…','…','…']},{n:26,cells:['1,62,000','12,960','1,49,040','2,000']},{n:27,cells:[inr(TOT.gross),inr(TOT.disc),inr(TOT.net),inr(TOT.inc)]}],{address:'J27',formula:'=SUM(J2:J26)',alt:'SUM adds all data rows 2 through 26. Place totals in row 27. Skip the text column M.'});caption='J2:J26 means every cell from J2 through J26. Put totals below the data in row 27. Total J, K, L and N; skip M because it contains words.';}
+else if(n===8||n===9){var item=ROWS.reduce(function(a,b){return (n===8?b.net>a.net:b.net<a.net)?b:a;});p=vFlow([vBox('Look through','L2:L26','blue'),vBox(n===8?'Pick the biggest':'Pick the smallest',n===8?'MAX':'MIN','amber'),vBox(item.id+' · '+item.sp,inr(item.net))]);p+=vTable(['Sample cell','Net Sales','What to notice'],[{cells:['L2',inr(ROWS[0].net),'First order']},{cells:['L'+(ROWS.indexOf(item)+2),inr(item.net),n===8?'★ Highest of all 25 orders':'★ Lowest of all 25 orders'],cls:'match'},{cells:['L26',inr(ROWS[24].net),'Last order']}]);caption='These are sample rows in the original order. The formula checks ALL 25 Net Sales values, including the rows not shown.';}
+else if(n===10||n===11){var key=n===10?'region':'cat',criterion=n===10?'West':'Electronics',matched=ROWS.filter(function(r){return r[key]===criterion;}),sum=matched.reduce(function(a,r){return a+r.net;},0);p=vFlow([vBox('1. Where to look',n===10?'C2:C26':'E2:E26','blue'),vBox('2. What to match','"'+criterion+'"','amber'),vBox('3. What to add','L2:L26','blue')]);p+='<div style="margin-top:12px">'+vTable(['Order ID',n===10?'Region':'Category','Net Sales','Include?'],ROWS.slice(0,5).map(function(r){return {cells:[r.id,r[key],inr(r.net),r[key]===criterion?'✓ Add this':'Skip'],cls:r[key]===criterion?'match':'muted'};}))+'</div>';caption='Green rows match the condition. Add their Net Sales; skip the other rows. Picture: first 5 orders. Across all 25 orders: '+matched.length+' matches = '+inr(sum)+'.';}
+else if(n===12){p=vPath(['Select L2:L26','Home','Conditional Formatting','New Rule']);p+=vSheet([['A','Order ID'],['L','Net Sales'],['M','Sales Status']],[{n:2,cells:['ORD101','1,62,000','High']},{n:3,cells:['ORD102','28,500','Normal']},{n:6,cells:['ORD105','57,000','Normal']}],{address:'L2:L26',formula:'Apply two cell-value rules',colors:{L2:'#c6efce',L3:'#ffc7ce'},alt:'Conditional formatting: 162000 is green, 28500 is red, 57000 has no fill.'});p+=vFlow([vBox('Green rule','≥ 100000'),vBox('No fill','50000 to 99999.99'),vBox('Red rule','< 50000','amber')]);caption='Colour tells you the rule result at a glance: '+ROWS.filter(function(r){return r.net>=100000;}).length+' green, '+ROWS.filter(function(r){return r.net<50000;}).length+' red. Values from ₹50,000 up to (but not including) ₹1,00,000 stay plain.';}
+else if(n===13){p=vPath(['L2:L26','Home','Conditional Formatting','Data Bars']);p+='<div class="v-chart">'+[ROWS[0],ROWS[1],ROWS[18]].map(function(r){return '<div class="v-bar-row"><span>'+r.id+'</span><div class="v-bar-track"><div class="v-bar-fill '+(r.id==='ORD119'?'winner':'')+'" style="width:'+(r.net/202500*100)+'%"></div></div><span class="v-bar-value">'+inr(r.net)+'</span></div>';}).join('')+'</div>';caption='Longer bar = larger Net Sales. ORD119 is the largest of all 25 orders. These are three sample orders; Excel draws bars inside the Net Sales cells.';}
+else if(n===14){var sorted=ROWS.slice().sort(function(a,b){return b.net-a.net;});p=vPath(['Select A1:N26','Data','Sort','Net Sales · Largest to Smallest']);p+='<div class="v-pair"><div><h4>Before · original first 3 rows</h4>'+vOrders(ROWS.slice(0,3))+'</div><div><h4>After · highest 3 orders first ↓</h4>'+vOrders(sorted.slice(0,3))+'</div></div>';caption='Move complete rows together: the Order ID, Region and Net Sales must stay paired. Select the whole table, not just column L.';}
+else if(n===15){p=vPath(['Data','Sort','Region · A to Z','Add Level','Net Sales · Largest to Smallest']);var preview=[];['East','North','South','West'].forEach(function(reg){var top=ROWS.filter(function(r){return r.region===reg;}).sort(function(a,b){return b.net-a.net;})[0];preview.push({cells:[reg,top.id,inr(top.net)]});});p=vPath(['Data','Sort','Region · A to Z','Add Level','Net Sales · Largest to Smallest'])+vTable(['Region group (A → Z)','First order in that group','Highest Net Sales in group'],preview);caption='First group by Region. Then sort inside each group. This preview shows only the highest order in each group; all 25 rows stay in the table.';}
+else if(n>=16&&n<=18){var match=function(r){return n===16?r.region==='West':n===17?r.cat==='Electronics'&&r.status==='High':r.disc>=0.1;};var visible=ROWS.filter(match);p=vPath(n===16?['Clear previous filters','Region ▼','☑ West']:n===17?['Clear previous filters','Category ▼ · Electronics','Sales Status ▼ · High']:['Clear previous filters','Discount % ▼','Number Filters','≥ 0.1']);p+=vTable(['Order ID',n===18?'Discount %':'Region',n===17?'Category':'Net Sales','Result'],ROWS.slice(0,n===18?7:5).map(function(r){return {cells:[r.id,n===18?Math.round(r.disc*100)+'%':r.region,n===17?r.cat:inr(r.net),match(r)?'✓ Keep visible':'Hide row'],cls:match(r)?'match':'muted'};}));p+=vFlow([vBox('Start with','25 orders'),vBox('Filter applied',visible.length+' visible orders')]);caption='Green rows pass the filter. Grey rows are hidden in Excel, not deleted. This picture shows a sample; the count checks all 25 orders.'+(n===18?' Remember: 10% is stored as 0.1.':'');}
+else if(n>=19&&n<=21){p=n===19?vPivot(['Region'],[],['Sum of Net Sales','Sum of Units','Count of Order ID']):n===20?vPivot(['Category'],['Sales Status'],['Sum of Net Sales']):vPivot(['Salesperson'],[],['Sum of Net Sales','Sum of Incentive','Count of Order ID']);caption='Drag each field to the matching area. Check Sum versus Count in Values. Use A1:N26 as the source range so your total row is excluded. Open Check answer to compare your finished PivotTable.';}
+else if(n===22||n===23){p=vChart(n===22?'region':'cat');caption=n===22?'West has the longest bar and the highest total Net Sales. Each bar adds every order in that region.':'Electronics contributes '+(ROWS.filter(function(r){return r.cat==='Electronics';}).reduce(function(a,r){return a+r.net;},0)/TOT.net*100).toFixed(1)+'% of total Net Sales. Compare the total value, not the number of orders.';}
+else if(n===24){p=vChart('sp');p+=vFlow([vBox('Om · ORD109',inr(ROWS[8].net)),vBox('Om · ORD119','+ '+inr(ROWS[18].net)),vBox('Total · 2 High orders',inr(ROWS[8].net+ROWS[18].net))]);caption='Om leads on total Net Sales. Both of his orders are ≥ ₹1,00,000, so COUNTIFS returns 2 High orders.';}
+else if(n===25){p='<div class="v-pair"><div class="v-fields"><h4>Evidence → action</h4>'+vBox('Electronics share','82.7% of revenue','blue')+'<p>↓</p><b>Focus stock and sales training on Electronics.</b><p>Use West’s results and Om’s orders as examples to study.</p></div><div class="v-fields"><h4>Evidence → action</h4>'+vBox('Total discounts',inr(TOT.disc),'amber')+'<p>↓</p><b>Review discount approvals and test bundles.</b><p>Measure whether each change improves Net Sales.</p></div></div>';caption='Build each recommendation in two parts: quote a number from your analysis, then explain the action it supports. These are example strategies, not guaranteed outcomes.';}
+else if(n===26){p=vPath(['Select cells','Ctrl + 1','Choose Currency or Percentage','OK']);p+='<div class="v-pair"><div><h4>Before · stored numbers</h4>'+vTable(['Net Sales','Discount'],[{cells:['162000','0.1']},{cells:['28500','0.05']}])+'</div><div><h4>After · easy to read</h4>'+vTable(['Net Sales','Discount'],[{cells:['₹1,62,000','10%'],cls:'match'},{cells:['₹28,500','5%'],cls:'match'}])+'</div></div>';caption='Formatting changes the display, not the stored number. Use an English (India) currency locale for Indian digit grouping. AutoFit makes headings readable.';}
+else if(n===27){p='<div class="v-sheet-tabs"><span>Sales_Data</span><span>Pivot_Analysis</span><b>＋</b></div>'+vFlow([vBox('1. Rename sheets','Double-click a tab'),vBox('2. Save As','Excel Workbook (.xlsx)','blue'),vBox('3. File name','Sales_Performance_Analysis.xlsx')]);caption='Keep your data on Sales_Data and your PivotTables and written answers on Pivot_Analysis. Save as .xlsx to keep all sheets, formulas and formatting.';}
+return '<div class="visual"><div class="visual-top"><span>◉ SEE IT · Task '+n+'</span><small>Teaching illustration · Excel layout may vary</small></div><div class="visual-content">'+p+'<p class="visual-caption">'+caption+'</p></div></div>';}
+document.addEventListener('input',function(e){if(!e.target.matches('.v-slider'))return;var n=Number(e.target.getAttribute('data-task')),v=Number(e.target.value);document.getElementById('try-value-'+n).textContent=inr(v);document.getElementById('try-result-'+n).textContent=n===5?(v>=100000?'High':'Normal'):inr(v>=100000?2000:500);});
+
+/* ---------- 4. PROGRESS ---------- */
+var LS_KEY = "excelTaskLearner_v2";
+var doneSet = {};
+try {
+  var raw = localStorage.getItem(LS_KEY);
+  if (raw) {
+    var arr = JSON.parse(raw);
+    if (Array.isArray(arr)) arr.forEach(function(n){ doneSet[n] = true; });
+  }
+} catch(e){}
+
+function saveDone(){
+  try {
+    var arr = Object.keys(doneSet).map(Number);
+    localStorage.setItem(LS_KEY, JSON.stringify(arr));
+  } catch(e){}
+}
+
+function updateProgress(){
+  var count = Object.keys(doneSet).length;
+  var pct = Math.round(count / TASKS.length * 100);
+  var bar = document.getElementById("bar");
+  var lab = document.getElementById("plabel");
+  if (bar) bar.style.width = pct + "%";
+  if (lab) lab.textContent = count + " of " + TASKS.length + " tasks completed (" + pct + "%)";
+}
+
+const taskList = document.getElementById('taskList');
+const picker = document.getElementById('picker');
+const query = document.getElementById('query');
+const topic = document.getElementById('topic');
+const matches = document.getElementById('matches');
+const names = ['Add five column headings','Calculate gross sales','Calculate the discount amount','Calculate net sales','Label high and normal sales','Calculate the incentive','Total the sales columns','Find the highest net sales','Find the lowest net sales','Total sales in the West','Total electronics sales','Highlight high and low sales','Compare sales with data bars','Sort orders by net sales','Sort within each region','Show only West orders','Find high electronics orders','Find discounts of 10% or more','Summarize sales by region','Compare category and sales status','Rank salespeople in a PivotTable','Find the leading region','Find the leading category','Find the top salesperson','Recommend two sales strategies','Format the worksheet','Organize and save the workbook'];
+const topicLabels = {SortFilter:'Sort and filter',Format:'Formatting',Function:'Functions',Formula:'Formulas',Pivot:'PivotTables',Logic:'IF logic'};
+const modes = ['Visual example','Excel steps','Check answer'];
+let currentIndex = 0;
+let currentMode = 0;
+function displayVisual(task){
+  if(task.n===1){
+    const headers=['Payment','Gross Sales','Discount Amount','Net Sales','Sales Status','Incentive'];
+    const grid=headers.map((heading,i)=>'<div class="'+(i===1?'start':'')+'"><span>'+String.fromCharCode(73+i)+'</span><strong>'+heading+'</strong></div>').join('');
+    return '<div class="headers-demo" aria-label="Worksheet headings from I1 to N1">'+grid+'</div><p class="visual-caption">Start in <b>J1</b>, beside Payment. Type <b>Gross Sales</b>, then press <kbd class="v-key">Tab</kbd> to move to K1. Continue across to Incentive in N1.</p>';
+  }
+  const illustration=document.createElement('div');
+  illustration.innerHTML=visualFor(task);
+  if(task.n>=2 && task.n<=4) illustration.querySelector('.v-flow').remove();
+  return illustration.innerHTML;
+}
+function panelContent(task){
+  if(currentMode===0) return displayVisual(task);
+  if(currentMode===2) return '<div class="answer">'+task.answer+'</div>';
+  const formula=task.formula ? '<div class="formula"><code>'+escHtml(task.formula)+'</code><button type="button" class="copy">Copy formula</button></div>' : '';
+  const hint=task.tip?'<details><summary>Show tip</summary><div class="tip">'+task.tip+'</div></details>':'';
+  return '<ol class="steps">'+task.steps.map(step=>'<li>'+step+'</li>').join('')+'</ol>'+formula+hint;
+}
+function renderTasks(){
+  const task=TASKS[currentIndex];
+  const modesHtml=modes.map((name,i)=>'<button type="button" data-mode="'+i+'" aria-pressed="'+(currentMode===i)+'">'+name+'</button>').join('');
+  taskList.innerHTML='<article class="lesson-card"><div class="context">Task '+task.n+' of '+TASKS.length+' · '+(topicLabels[task.tag]||task.tag)+'</div><h1 tabindex="-1">'+names[currentIndex]+'</h1><div class="mode-bar" role="group" aria-label="Lesson views">'+modesHtml+'</div><div id="lesson-panel">'+panelContent(task)+'</div><div class="lesson-bottom"><label><input class="done" type="checkbox" '+(doneSet[task.n]?'checked':'')+'> Mark complete</label><div class="page-turn"><button data-move="-1" '+(currentIndex===0?'disabled':'')+'>Previous</button><button data-move="1" class="primary" '+(currentIndex===TASKS.length-1?'disabled':'')+'>Next task →</button></div></div></article>';
+}
+function renderChoices(){
+  const term=query.value.trim().toLowerCase();
+  matches.innerHTML=TASKS.filter(t=>(!topic.value||t.tag===topic.value)&&[t.n,t.title,names[t.n-1],t.formula||'',...t.steps].join(' ').toLowerCase().includes(term)).map(t=>'<button type="button" data-task-index="'+(t.n-1)+'" aria-current="'+(t.n-1===currentIndex)+'">'+t.n+'. '+names[t.n-1]+'</button>').join('')||'<p>No matching tasks.</p>';
+}
+function openTask(index){
+  currentIndex=index;
+  currentMode=0;
+  picker.open=false;
+  renderTasks();
+  renderChoices();
+  taskList.querySelector('h1').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+for(const tag of new Set(TASKS.map(t=>t.tag))) topic.add(new Option(topicLabels[tag]||tag,tag));
+query.addEventListener('input',renderChoices);
+topic.addEventListener('change',renderChoices);
+matches.addEventListener('click',event=>{
+  const choice=event.target.closest('[data-task-index]');
+  if(choice) openTask(Number(choice.dataset.taskIndex));
+});
+document.addEventListener('click',event=>{if(picker.open&&!picker.contains(event.target))picker.open=false;});
+picker.addEventListener('keydown',event=>{if(event.key==='Escape'){picker.open=false;picker.querySelector('summary').focus();}});
+taskList.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  if(button.hasAttribute('data-move')){openTask(currentIndex+Number(button.dataset.move));return;}
+  if(button.hasAttribute('data-mode')){
+    currentMode=Number(button.dataset.mode);
+    taskList.querySelectorAll('[data-mode]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+    document.getElementById('lesson-panel').innerHTML=panelContent(TASKS[currentIndex]);
+  }
+  if(button.classList.contains('copy'))copyText(TASKS[currentIndex].formula,button);
+});
+taskList.addEventListener('change',event=>{
+  if(!event.target.matches('.done'))return;
+  const n=TASKS[currentIndex].n;
+  if(event.target.checked)doneSet[n]=true;
+  else delete doneSet[n];
+  saveDone();
+  updateProgress();
+});
+renderChoices();
+
+/* ---------- 8. DATA TABLE ---------- */
+function renderTable(){
+  var tb = document.getElementById("dataBody");
+  var tf = document.getElementById("dataFoot");
+  if (!tb || !tf) return;
+
+  tb.innerHTML = ROWS.map(function(r){
+    return "<tr>" +
+      "<td>" + r.id + "</td><td>" + r.sp + "</td><td>" + r.region + "</td>" +
+      "<td>" + r.product + "</td><td>" + r.cat + "</td>" +
+      "<td>" + r.units + "</td><td>" + inr(r.price) + "</td>" +
+      "<td>" + Math.round(r.disc * 100) + "%</td><td>" + r.pay + "</td>" +
+      '<td class="calc">' + inr(r.gross) + "</td>" +
+      '<td class="calc">' + inr(r.discAmt) + "</td>" +
+      '<td class="calc">' + inr(r.net) + "</td>" +
+      '<td class="calc ' + (r.status === "High" ? "high" : "normal") + '">' + r.status + "</td>" +
+      '<td class="calc">' + inr(r.inc) + "</td>" +
+    "</tr>";
+  }).join("");
+
+  tf.innerHTML =
+    "<tr><td colspan='5'>TOTAL (25 orders)</td><td>" + TOT.units + "</td>" +
+    "<td></td><td></td><td></td>" +
+    '<td class="calc">' + inr(TOT.gross) + "</td>" +
+    '<td class="calc">' + inr(TOT.disc) + "</td>" +
+    '<td class="calc">' + inr(TOT.net) + "</td>" +
+    '<td class="calc">7 High</td>' +
+    '<td class="calc">' + inr(TOT.inc) + "</td></tr>";
+}
+
+var toggleCalc = document.getElementById("toggleCalc");
+if (toggleCalc){
+  toggleCalc.addEventListener("change", function(){
+    var tbl = document.getElementById("dataTable");
+    if (tbl) tbl.classList.toggle("hide-calc", !this.checked);
+  });
+}
+
+/* ---------- 9. TABS ---------- */
+document.querySelectorAll("nav.tabs button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll("nav.tabs button").forEach(function(b){ b.classList.remove("active"); });
+    document.querySelectorAll("main section").forEach(function(s){ s.classList.remove("active"); });
+    btn.classList.add("active");
+    var target = document.getElementById(btn.getAttribute("data-tab"));
+    if (target) target.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+
+/* ---------- 10. INIT ---------- */
+renderTasks();
+renderTable();
+updateProgress();
+
+} catch(err){
+  var box = document.getElementById("errBox");
+  if (box){
+    box.style.display = "block";
+    box.innerHTML = "<b>Script error:</b> " + (err && err.message ? err.message : err) +
+      "<br>Copy the exact text of this message when you report the issue.";
+  }
+  // still try to show a fallback message in the task list
+  var tl = document.getElementById("taskList");
+  if (tl) tl.innerHTML =
+    '<div class="note">The page had trouble starting. Please reload, or re-save the file as UTF-8.</div>';
+}
+</script>
+</body>
+</html>

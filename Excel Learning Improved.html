@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel Classroom · Prepared by Priyank</title>
+<link rel="stylesheet" href="excel-learning/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">Skip to lesson</a>
+
+<header class="mast"><div class="wrap mast-inner"><div class="brand"><span class="mark" aria-hidden="true">▦</span><div><span class="prepared-by">Prepared by Priyank</span><strong>Excel classroom</strong><small>Sales performance analysis</small></div></div><div class="meter"><div id="plabel" class="bar-lab" role="status" aria-live="polite"></div><div class="bar-out"><div id="bar" class="bar-in"></div></div></div></div></header>
+
+<nav class="tabs" aria-label="Classroom sections">
+  <div class="wrap">
+    <button class="active" data-tab="tasks">Lesson</button>
+    <button data-tab="data">Order data</button>
+    <button data-tab="cheat">Quick reference</button>
+  </div>
+</nav>
+
+<main class="wrap" id="mainContent" tabindex="-1">
+  <div class="welcome"><div><strong>Sales analysis practice</strong><p>25 orders · 27 tasks · Formulas, filters and PivotTables</p></div><div class="utility-actions"><button type="button" class="utility-button" id="downloadData">Download practice data</button><button type="button" class="utility-button" id="resetProgress">Reset progress</button></div></div>
+  <p class="shortcut-note">Your completion marks and last lesson save in this browser. Shortcuts: Alt + ← / → for lessons, / to search.</p>
+  <p id="statusMessage" class="sr-only" role="status" aria-live="polite"></p>
+  <div class="err" id="errBox"></div>
+
+  <section id="tasks" class="active">
+    <div class="lesson-tools"><details id="picker" open><summary>Browse tasks <span class="browse-count">27 tasks</span></summary><div class="pick-body"><div class="browse-filters"><input type="search" id="query" placeholder="Search tasks or formulas" aria-label="Search tasks or formulas"><select id="topic" aria-label="Filter tasks by topic"><option value="">All topics</option></select></div><p id="matchCount" class="match-count" role="status" aria-live="polite"></p><div id="matches" aria-label="Tasks"></div></div></details></div>
+    <div id="taskList"></div>
+  </section>
+
+  <section id="data">
+    <div class="toolbar">
+      <label class="switch">
+        <input type="checkbox" id="toggleCalc" checked>
+        Show the 5 calculated columns (answers)
+      </label>
+    </div>
+    <div class="scroll">
+      <table id="dataTable">
+        <thead>
+          <tr>
+            <th>Order ID</th><th>Salesperson</th><th>Region</th><th>Product</th><th>Category</th>
+            <th>Units</th><th>Unit Price</th><th>Discount %</th><th>Payment</th>
+            <th class="calc">Gross Sales</th><th class="calc">Discount Amt</th><th class="calc">Net Sales</th>
+            <th class="calc">Status</th><th class="calc">Incentive</th>
+          </tr>
+        </thead>
+        <tbody id="dataBody"></tbody>
+        <tfoot id="dataFoot"></tfoot>
+      </table>
+    </div>
+    <div class="note">
+      Green = Net Sales ≥ ₹1,00,000 (<b>High</b>). Everything else is <b>Normal</b>.
+      Total Units = <b>506</b>, total orders = <b>25</b>.
+    </div>
+  </section>
+
+  <section id="cheat">
+    <h3>Formula reference used in this exam</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>What it does</th><th>Formula</th><th>Result here</th></tr></thead>
+        <tbody>
+          <tr><td>Gross Sales</td><td><code>=F2*G2</code></td><td>₹19,45,500 total</td></tr>
+          <tr><td>Discount Amount</td><td><code>=J2*H2</code></td><td>₹1,57,010 total</td></tr>
+          <tr><td>Net Sales</td><td><code>=J2-K2</code></td><td>₹17,88,490 total</td></tr>
+          <tr><td>Sales Status</td><td><code>=IF(L2&gt;=100000,"High","Normal")</code></td><td>7 High / 18 Normal</td></tr>
+          <tr><td>Incentive</td><td><code>=IF(L2&gt;=100000,2000,500)</code></td><td>₹23,000 total</td></tr>
+          <tr><td>Column totals</td><td><code>=SUM(J2:J26)</code></td><td>sum of any column</td></tr>
+          <tr><td>Highest Net Sales</td><td><code>=MAX(L2:L26)</code></td><td>₹2,02,500</td></tr>
+          <tr><td>Lowest Net Sales</td><td><code>=MIN(L2:L26)</code></td><td>₹4,000</td></tr>
+          <tr><td>West region total</td><td><code>=SUMIF(C2:C26,"West",L2:L26)</code></td><td>₹6,65,790</td></tr>
+          <tr><td>Electronics total</td><td><code>=SUMIF(E2:E26,"Electronics",L2:L26)</code></td><td>₹14,79,540</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Keyboard shortcuts that save time</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><b>Ctrl + B</b></td><td>Bold</td></tr>
+          <tr><td><b>Ctrl + 1</b></td><td>Format Cells dialog (currency, %, borders)</td></tr>
+          <tr><td><b>Ctrl + Shift + ↓</b></td><td>Select to the bottom of the column</td></tr>
+          <tr><td><b>Alt + =</b></td><td>AutoSum</td></tr>
+          <tr><td><b>F4</b></td><td>Repeat last action / lock a reference with $</td></tr>
+          <tr><td><b>Ctrl + Shift + L</b></td><td>Turn Filter on/off</td></tr>
+          <tr><td><b>Double-click fill handle</b></td><td>Copy formula down the whole column</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Common mistakes to avoid</h3>
+    <div class="tip">
+      1. Typing <b>₹</b> or a comma inside a formula — format it later instead.<br>
+      2. Using curly quotes <b>“High”</b> instead of straight quotes <b>"High"</b>.<br>
+      3. Leaving a blank column between data and new columns.<br>
+      4. Sorting only one column instead of the whole table (select A1:N26 first).<br>
+      5. Forgetting to tick <b>My data has headers</b> before sorting/filtering.
+    </div>
+  </section>
+</main>
+
+<footer>Excel classroom · Practice in Excel, check your answer, mark complete.</footer>
+<!-- Reference used to clarify the conditional formatting menu: https://support.microsoft.com/en-us/excel/use-conditional-formatting-to-highlight-information-in-excel -->
+
+<script src="excel-learning/data.js" defer></script>
+<script src="excel-learning/lessons.js" defer></script>
+<script src="excel-learning/visuals.js" defer></script>
+<script src="excel-learning/app.js" defer></script>
+</body>
+</html>
